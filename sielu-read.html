@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Силю — Читати</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── CSS VARIABLES per theme ── */
+    :root {
+      --bg:         #090817;
+      --bg-top:     #100f24;
+      --bg-page:    #0f0e22;
+      --txt:        #e8e2ff;
+      --txt-mid:    #8878c8;
+      --txt-muted:  #4a4478;
+      --border:     rgba(107,95,196,0.22);
+      --border-hi:  rgba(107,95,196,0.42);
+      --pur:        #6b5fc4;
+      --pur-bright: #9b8ef0;
+      --gold:       #c8a83a;
+      --gold-soft:  #f0d060;
+      --act-btn-bg:         rgba(107,95,196,0.12);
+      --act-btn-active-bg:  var(--pur);
+      --act-btn-active-txt: #fff;
+      --char-color:  #9b8ef0;
+      --stage-color: #c8a83a;
+      --line-color:  #e8e2ff;
+      --divider:     rgba(107,95,196,0.18);
+      --topbar-bg:   rgba(9,8,23,0.92);
+      --reading-mode-page: #0f0e22;
+    }
+
+    body.theme-light {
+      --bg:         #f5f3ee;
+      --bg-top:     #edeae2;
+      --bg-page:    #faf9f6;
+      --txt:        #1a1830;
+      --txt-mid:    #5a5070;
+      --txt-muted:  #9890b8;
+      --border:     rgba(100,90,160,0.15);
+      --border-hi:  rgba(100,90,160,0.30);
+      --pur:        #6b5fc4;
+      --pur-bright: #5248a8;
+      --gold:       #a07820;
+      --gold-soft:  #c09030;
+      --act-btn-bg:         rgba(107,95,196,0.08);
+      --act-btn-active-bg:  var(--pur);
+      --act-btn-active-txt: #fff;
+      --char-color:  #5248a8;
+      --stage-color: #a07820;
+      --line-color:  #1a1830;
+      --divider:     rgba(100,90,160,0.15);
+      --topbar-bg:   rgba(245,243,238,0.94);
+      --reading-mode-page: #faf9f6;
+    }
+
+    body.theme-yellow {
+      --bg:         #1a1400;
+      --bg-top:     #211a00;
+      --bg-page:    #1e1800;
+      --txt:        #f8eecc;
+      --txt-mid:    #a88e48;
+      --txt-muted:  #6a5828;
+      --border:     rgba(200,168,58,0.18);
+      --border-hi:  rgba(200,168,58,0.38);
+      --pur:        #c8a83a;
+      --pur-bright: #f0d060;
+      --gold:       #f0d060;
+      --gold-soft:  #ffe88a;
+      --act-btn-bg:         rgba(200,168,58,0.1);
+      --act-btn-active-bg:  #c8a83a;
+      --act-btn-active-txt: #0a0800;
+      --char-color:  #f0d060;
+      --stage-color: #a87830;
+      --line-color:  #f8eecc;
+      --divider:     rgba(200,168,58,0.2);
+      --topbar-bg:   rgba(26,20,0,0.94);
+      --reading-mode-page: #1e1800;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      transition: background 0.35s, color 0.35s;
+    }
+
+    /* grain */
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.3;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.35s, border-color 0.35s;
+    }
+
+    .topbar-inner {
+      max-width: 900px; margin: 0 auto;
+      padding: 0 32px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Back link */
+    .back-link {
+      display: flex; align-items: center; gap: 7px;
+      text-decoration: none; color: var(--txt-mid);
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      transition: color 0.2s; flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .back-link:hover { color: var(--pur-bright); }
+
+    /* Act buttons */
+    .act-buttons {
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    .act-btn {
+      padding: 7px 16px; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.76rem; font-weight: 500;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      background: var(--act-btn-bg);
+      color: var(--txt-mid);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .act-btn:hover { color: var(--txt); border-color: var(--border-hi); }
+    .act-btn.active {
+      background: var(--act-btn-active-bg);
+      color: var(--act-btn-active-txt);
+      border-color: transparent;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex; align-items: center; gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--act-btn-bg);
+      border: 1px solid var(--border);
+      color: var(--txt-mid);
+      cursor: pointer; font-size: 0.85rem; font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .ctrl-btn:hover { color: var(--txt); border-color: var(--border-hi); background: var(--bg-top); }
+    .ctrl-btn.active { background: var(--pur); color: #fff; border-color: transparent; }
+
+    .ctrl-divider { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+
+    /* Theme dots */
+    .theme-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .theme-dot:hover { transform: scale(1.15); }
+    .theme-dot.active { border-color: var(--pur-bright); }
+    .td-dark   { background: #1c1838; }
+    .td-light  { background: #f0ede6; }
+    .td-yellow { background: #c8a83a; }
+
+    /* Font size label */
+    .font-label {
+      font-size: 0.68rem; color: var(--txt-muted);
+      letter-spacing: 0.1em; white-space: nowrap;
+      min-width: 28px; text-align: center;
+    }
+
+    /* ── READING AREA ── */
+    .reading-wrap {
+      padding-top: 96px; padding-bottom: 100px;
+      min-height: 100vh;
+      transition: background 0.35s;
+    }
+
+    .reading-page {
+      max-width: 680px; margin: 0 auto;
+      padding: 60px 40px;
+      background: var(--reading-mode-page);
+      transition: background 0.35s, box-shadow 0.35s;
+    }
+
+    /* Reading mode: add paper feel */
+    body.reading-mode .reading-page {
+      box-shadow: 0 0 0 1px var(--border), 0 40px 100px rgba(0,0,0,0.4);
+      border-radius: 4px;
+    }
+
+    body.reading-mode .reading-wrap {
+      background: var(--bg);
+    }
+
+    /* Act header */
+    .act-header {
+      text-align: center; margin-bottom: 56px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .act-eyebrow {
+      font-size: 0.66rem; letter-spacing: 0.26em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+    }
+    .act-eyebrow::before, .act-eyebrow::after {
+      content: ''; display: block; width: 36px; height: 1px; background: var(--gold); opacity: 0.6;
+    }
+
+    .act-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem; font-weight: 300;
+      color: var(--txt); margin-bottom: 8px;
+      line-height: 1.1;
+    }
+
+    .act-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-style: italic;
+      color: var(--txt-muted);
+    }
+
+    /* Script content */
+    .script { display: flex; flex-direction: column; gap: 0; }
+
+    .line {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 24px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--divider);
+      align-items: baseline;
+      transition: background 0.15s;
+    }
+    .line:last-child { border-bottom: none; }
+    .line:hover { background: rgba(107,95,196,0.04); }
+
+    body.theme-light .line:hover { background: rgba(107,95,196,0.05); }
+    body.theme-yellow .line:hover { background: rgba(200,168,58,0.05); }
+
+    .char-name {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--char-color);
+      text-align: right;
+      padding-right: 0;
+      padding-top: 2px;
+      transition: color 0.35s;
+      white-space: nowrap;
+    }
+
+    .line-text {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--line-color);
+      transition: color 0.35s, font-size 0.2s;
+    }
+
+    /* Stage directions */
+    .stage {
+      grid-column: 1 / -1;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--stage-color);
+      text-align: center;
+      padding: 18px 0 16px;
+      opacity: 0.8;
+      letter-spacing: 0.04em;
+    }
+
+    .scene-break {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; gap: 16px;
+      padding: 28px 0;
+    }
+    .scene-break::before, .scene-break::after {
+      content: ''; flex: 1; height: 1px; background: var(--divider);
+    }
+    .scene-break span {
+      font-size: 0.6rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--txt-muted); white-space: nowrap;
+    }
+
+    /* Act transition animation */
+    .act-content {
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+    .act-content.fade-out { opacity: 0; }
+    .act-content.fade-in  { opacity: 1; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      max-width: 680px; margin: 40px auto 0;
+      padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .bnav-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 40px;
+      font-size: 0.76rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--act-btn-bg);
+      color: var(--txt-mid);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .bnav-btn:hover { color: var(--txt); border-color: var(--border-hi); }
+    .bnav-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+
+    .bnav-act {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem; color: var(--txt-muted);
+      font-style: italic;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+
+    @media(max-width: 680px) {
+      .topbar-inner { padding: 0 16px; gap: 8px; }
+      .back-link span { display: none; }
+      .reading-page { padding: 40px 20px; }
+      .line { grid-template-columns: 100px 1fr; gap: 14px; }
+      .act-title { font-size: 1.8rem; }
+      .controls { gap: 4px; }
+      .act-buttons { gap: 3px; }
+      .act-btn { padding: 6px 10px; font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<div class="topbar">
+  <div class="topbar-inner">
+
+    <a href="seely-library.html" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      <span>Бібліотека</span>
+    </a>
+
+    <div class="act-buttons">
+      <button class="act-btn active" onclick="switchAct(1, this)">Акт І</button>
+      <button class="act-btn" onclick="switchAct(2, this)">Акт ІІ</button>
+      <button class="act-btn" onclick="switchAct(3, this)">Акт ІІІ</button>
+    </div>
+
+    <div class="controls">
+      <!-- Font size -->
+      <button class="ctrl-btn" onclick="changeFont(-1)" title="Зменшити шрифт" style="font-size:1rem">A−</button>
+      <span class="font-label" id="fontLabel">100%</span>
+      <button class="ctrl-btn" onclick="changeFont(1)" title="Збільшити шрифт" style="font-size:1rem">A+</button>
+
+      <div class="ctrl-divider"></div>
+
+      <!-- Reading mode -->
+      <button class="ctrl-btn" id="readModeBtn" onclick="toggleReadingMode()" title="Режим читання">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </button>
+
+      <div class="ctrl-divider"></div>
+
+      <!-- Themes -->
+      <div class="theme-dot td-dark active" id="td-dark" onclick="setTheme('dark')" title="Темна тема"></div>
+      <div class="theme-dot td-light" id="td-light" onclick="setTheme('light')" title="Світла тема"></div>
+      <div class="theme-dot td-yellow" id="td-yellow" onclick="setTheme('yellow')" title="Жовта тема"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── READING AREA ── -->
+<div class="reading-wrap">
+  <div class="reading-page">
+    <div class="act-content" id="actContent">
+      <!-- content injected by JS -->
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="bnav-btn" id="prevBtn" onclick="prevAct()" disabled>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      Попередній акт
+    </button>
+    <span class="bnav-act" id="bnav-label">Акт І з ІІІ</span>
+    <button class="bnav-btn" id="nextBtn" onclick="nextAct()">
+      Наступний акт
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── ACT DATA ──────────────────────────────────────────────────────────────────
+const ACTS = {
+  1: {
+    title: 'Акт Перший',
+    subtitle: 'Я так більше не можу',
+    eyebrow: 'Акт І',
+    lines: [
+      { type: 'line', char: 'Пайпер', text: 'я так більше не можу' },
+      { type: 'line', char: 'Міябі', text: 'я так більше не можу' },
+      { type: 'line', char: 'Цезар', text: 'я так більше не можу' },
+      { type: 'line', char: 'Лайтер', text: 'я так більше не можу' },
+      { type: 'line', char: "Б'рніс", text: 'я так більше не можу' },
+    ]
+  },
+  2: {
+    title: 'Акт Другий',
+    subtitle: 'Могили',
+    eyebrow: 'Акт ІІ',
+    lines: [
+      { type: 'line', char: 'Люсі', text: 'ось і могила Пайпер. а це що.. могили Міябі, Бернес, Лайтер і Бернес.. я так більше не можу' },
+      { type: 'scene', text: 'тим часом у всесвіті Гонкай Стар Рейл' },
+      { type: 'line', char: 'Клара', text: 'я так більше не можу' },
+      { type: 'line', char: 'Зеле', text: 'ти потрібна нам' },
+      { type: 'line', char: 'Клара', text: 'ні — ти потрібна тільки Броні' },
+      { type: 'line', char: 'Клара', text: 'я так більше не можу' },
+    ]
+  },
+  3: {
+    title: 'Акт Третій',
+    subtitle: 'Чистилище',
+    eyebrow: 'Акт ІІІ',
+    lines: [
+      { type: 'scene', text: 'тим часом у чистилищі' },
+      { type: 'line', char: 'Пайпер', text: 'що, хто тикає' },
+      { type: 'line', char: 'Клара', text: 'хто ти така' },
+      { type: 'line', char: 'Пайпер', text: 'Пайпер' },
+      { type: 'line', char: 'Клара', text: 'я Клара' },
+      { type: 'line', char: 'Пайпер', text: 'о боже що це за могили' },
+      { type: 'line', char: 'Пайпер', text: 'тут всі наші' },
+      { type: 'line', char: 'Пайпер', text: 'о боже що це за могили' },
+      { type: 'line', char: 'Пайпер', text: 'тут всі наші' },
+      { type: 'line', char: 'Клара', text: 'де ми взагалі..' },
+      { type: 'line', char: 'Пайпер', text: 'Пайпер — ось' },
+      { type: 'stage', text: 'Пайпер падає вниз' },
+      { type: 'line', char: 'Міябі', text: 'о боже хто ти' },
+      { type: 'line', char: 'Клара', text: 'що.. Пайпер, ні!' },
+      { type: 'line', char: 'Клара', text: 'я Клара' },
+      { type: 'line', char: 'Міябі', text: 'це що за могили' },
+      { type: 'line', char: 'Міябі', text: 'тут всі наші' },
+      { type: 'line', char: 'Клара', text: 'тут щойно була Пайпер, але її забрали — які це нечестиві сили' },
+      { type: 'line', char: 'Міябі', text: 'боже..' },
+      { type: 'line', char: 'Міябі', text: 'подивись — тут могили' },
+      { type: 'line', char: 'Міябі', text: 'бачиш?' },
+      { type: 'line', char: 'Клара', text: 'ні! Міябі...' },
+      { type: 'line', char: 'Міябі', text: 'могили' },
+      { type: 'stage', text: 'Міябі падає вниз' },
+      { type: 'line', char: 'Лайтер', text: 'привіт' },
+      { type: 'line', char: 'Клара', text: 'боже... хто ти' },
+      { type: 'line', char: 'Лайтер', text: 'як тебе звуть?' },
+      { type: 'line', char: 'Лайтер', text: 'я Лайтер' },
+      { type: 'line', char: 'Клара', text: 'Клара' },
+      { type: 'line', char: 'Лайтер', text: 'а що там за могили' },
+      { type: 'line', char: 'Клара', text: 'ні! не йди туди' },
+      { type: 'line', char: 'Лайтер', text: 'аааа' },
+      { type: 'line', char: 'Лайтер', text: 'тримай мене' },
+      { type: 'line', char: 'Лайтер', text: 'можеш прочитати мені що там написано' },
+      { type: 'line', char: 'Клара', text: 'що! врятуй мене, Лайтере!!' },
+      { type: 'stage', text: 'Клара впала вниз' },
+      { type: 'stage', text: 'Клару несуть вниз' },
+    ]
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentAct = 1;
+let fontScale   = 100;
+let readingMode = false;
+let theme       = 'dark';
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderAct(n) {
+  const act = ACTS[n];
+  const el  = document.getElementById('actContent');
+
+  let html = `
+    <div class="act-header">
+      <div class="act-eyebrow">${act.eyebrow}</div>
+      <h2 class="act-title">${act.title}</h2>
+      <p class="act-subtitle">${act.subtitle}</p>
+    </div>
+    <div class="script">`;
+
+  act.lines.forEach(item => {
+    if (item.type === 'line') {
+      html += `
+        <div class="line">
+          <span class="char-name">${item.char}</span>
+          <span class="line-text">${item.text}</span>
+        </div>`;
+    } else if (item.type === 'stage') {
+      html += `
+        <div class="line">
+          <span class="stage">— ${item.text} —</span>
+        </div>`;
+    } else if (item.type === 'scene') {
+      html += `
+        <div class="line">
+          <div class="scene-break"><span>${item.text}</span></div>
+        </div>`;
+    }
+  });
+
+  html += `</div>`;
+  el.innerHTML = html;
+  applyFontSize();
+}
+
+function switchAct(n, btn) {
+  if (n === currentAct) return;
+  const el = document.getElementById('actContent');
+  el.classList.add('fade-out');
+
+  setTimeout(() => {
+    currentAct = n;
+    renderAct(n);
+    el.classList.remove('fade-out');
+    updateActButtons();
+    updateBottomNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 280);
+}
+
+function updateActButtons() {
+  document.querySelectorAll('.act-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 === currentAct);
+  });
+}
+
+function updateBottomNav() {
+  document.getElementById('prevBtn').disabled = currentAct === 1;
+  document.getElementById('nextBtn').disabled = currentAct === 3;
+  const labels = ['Акт І з ІІІ','Акт ІІ з ІІІ','Акт ІІІ з ІІІ'];
+  document.getElementById('bnav-label').textContent = labels[currentAct - 1];
+}
+
+function prevAct() {
+  if (currentAct > 1) {
+    switchAct(currentAct - 1,
+      document.querySelectorAll('.act-btn')[currentAct - 2]);
+  }
+}
+
+function nextAct() {
+  if (currentAct < 3) {
+    switchAct(currentAct + 1,
+      document.querySelectorAll('.act-btn')[currentAct]);
+  }
+}
+
+// ── FONT SIZE ──────────────────────────────────────────────────────────────────
+function changeFont(dir) {
+  fontScale = Math.min(150, Math.max(70, fontScale + dir * 10));
+  applyFontSize();
+  document.getElementById('fontLabel').textContent = fontScale + '%';
+}
+
+function applyFontSize() {
+  const scale = fontScale / 100;
+  document.querySelectorAll('.line-text').forEach(el => {
+    el.style.fontSize = (1.05 * scale) + 'rem';
+  });
+  document.querySelectorAll('.stage').forEach(el => {
+    el.style.fontSize = (0.9 * scale) + 'rem';
+  });
+}
+
+// ── READING MODE ───────────────────────────────────────────────────────────────
+function toggleReadingMode() {
+  readingMode = !readingMode;
+  document.body.classList.toggle('reading-mode', readingMode);
+  document.getElementById('readModeBtn').classList.toggle('active', readingMode);
+}
+
+// ── THEME ──────────────────────────────────────────────────────────────────────
+function setTheme(t) {
+  theme = t;
+  document.body.classList.remove('theme-light', 'theme-yellow');
+  if (t === 'light')  document.body.classList.add('theme-light');
+  if (t === 'yellow') document.body.classList.add('theme-yellow');
+
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+  document.getElementById('td-' + t).classList.add('active');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────────
+renderAct(1);
+updateActButtons();
+updateBottomNav();
+</script>
+</body>
+</html>
